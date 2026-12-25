@@ -1,59 +1,72 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Akademik App (Laravel 12)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web terpadu berbasis **Laravel 12** yang menggabungkan dua modul praktikum:
 
-## About Laravel
+1. **CRUD Data Mahasiswa AJAX** — Pengelolaan data mahasiswa tanpa reload halaman menggunakan **Vanilla JavaScript (ES6+)** dan **Fetch API**.
+2. **Upload & File Storage** — Pengelolaan dokumen privat beserta multi-lampiran menggunakan disk `local` (`storage/app/private`) dan foto profil menggunakan disk `public` (`storage/app/public`).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. CRUD Mahasiswa AJAX (`/mahasiswa-ajax`)
+- **Read, Search, Filter, & Pagination**: Pencarian (`nim`, `nama`, `email`, `telepon`) dengan debounce `300ms`, filter program studi, pembatalan request lama memakai `AbortController`, dan pagination 10 data per halaman.
+- **Create, Update, & Delete tanpa reload**: Menggunakan `fetch()` dengan header `Accept: application/json` dan `X-CSRF-TOKEN`.
+- **Validasi 422 & Proteksi 409**: Pesan error validasi ditampilkan langsung di bawah masing-masing input; penghapusan mahasiswa yang masih memiliki KRS ditolak dengan status `409`.
+- **XSS-safe DOM**: Rendering baris tabel menggunakan `textContent`.
 
-## Learning Laravel
+### 2. Pengelolaan Dokumen, Lampiran, & Foto Profil
+- **Dokumen Privat (`/dokumen`)**: Upload dokumen (`pdf`, `doc`, `docx`, maks 5 MB) ke disk `local`, edit metadata/ganti file dengan pembersihan file lama otomatis (`FileStorageService`), pencarian judul/nama file, filter kategori (`Proposal`, `Laporan`, `Surat`, `Lainnya`), serta download terotorisasi melalui `DokumenPolicy` (hanya pemilik atau `admin`).
+- **Multi-Lampiran (`/dokumen/{dokumen}/lampiran`)**: Upload hingga 5 lampiran sekaligus (`pdf`, `jpg`, `jpeg`, `png`, maks 5 MB per file), download, dan hapus per lampiran.
+- **Foto Profil Publik (`/foto-profil`)**: Upload foto (`jpg`, `jpeg`, `png`, `webp`, maks 2 MB, min `300x300` px) ke disk `public` dengan preview real-time sebelum upload (`URL.createObjectURL`).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 3. Autentikasi
+- Login dan logout berbasis session Laravel (`/login`, `/logout`).
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Teknologi
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Backend:** PHP 8.2+ (diuji pada PHP 8.5.4), Laravel Framework 12.77.0, SQLite
+- **Frontend:** Blade Templates, Vanilla JavaScript ES6+ (`Fetch API`, `AbortController`, `URLSearchParams`, `URL.createObjectURL`)
+- **Testing:** PHPUnit (`RefreshDatabase`, `Storage::fake()`)
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Cara Instalasi & Menjalankan
 
-## Contributing
+```bash
+git clone https://github.com/haeza96/akademik-app.git
+cd akademik-app
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+composer install
+cp .env.example .env
+php artisan key:generate
 
-## Code of Conduct
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan storage:link
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+php artisan serve
+```
 
-## Security Vulnerabilities
+Buka `http://127.0.0.1:8000` di browser.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Akun Demo (dari `DatabaseSeeder`)
 
-## License
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@akademik.test` | `password` |
+| User | `user@akademik.test` | `password` |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Pengujian Otomatis
+
+```bash
+php artisan test
+```
+
+Cakupan test (`tests/Feature/`):
+- `MahasiswaAjaxTest.php` — autentikasi, CRUD JSON, validasi duplikat (`422`), filter pencarian, pagination, dan `404` setelah hapus.
+- `FileUploadStorageTest.php` — validasi ukuran/tipe file, upload dokumen ke disk `local`, otorisasi download (`403` vs `200`), replace file, multi-lampiran, hapus dokumen beserta lampiran, dan upload foto profil ke disk `public`.
